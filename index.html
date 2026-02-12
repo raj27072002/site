@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Question for You ✨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #fff5f9;
+            --bg-secondary: #ffe9f3;
+            --text-primary: #2d1b26;
+            --text-soft: #6b4d5e;
+            --accent: #ff9ec4;
+            --accent-light: #ffc4dd;
+            --accent-dark: #e87ba8;
+            --pink-glow: rgba(255, 158, 196, 0.3);
+            --shadow: rgba(232, 123, 168, 0.15);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, #ffd9ed 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 1.5s ease;
+        }
+
+        /* Animated gradient background */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 182, 212, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 158, 196, 0.12) 0%, transparent 50%);
+            animation: gradientShift 15s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.1); }
+        }
+
+        /* Stars for night mode */
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 0 0 4px white;
+            animation: starFloat 20s linear infinite;
+        }
+
+        @keyframes starFloat {
+            0% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(50px);
+                opacity: 0;
+            }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Clouds for morning mode */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 100px;
+            opacity: 0;
+            animation: cloudFloat 30s linear infinite;
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 100px;
+        }
+
+        @keyframes cloudFloat {
+            0% {
+                transform: translateX(-10%);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateX(110vw);
+                opacity: 0;
+            }
+        }
+
+        /* Birds for morning */
+        .bird {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0;
+            animation: birdFly 15s ease-in-out infinite;
+        }
+
+        @keyframes birdFly {
+            0% {
+                transform: translateX(-50px) translateY(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            50% {
+                transform: translateX(50vw) translateY(-30px);
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateX(110vw) translateY(0);
+                opacity: 0;
+            }
+        }
+
+        /* Sun for morning mode */
+        .sun {
+            position: fixed;
+            top: 80px;
+            right: 80px;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, #ffd700, #ffed4e);
+            border-radius: 50%;
+            box-shadow: 0 0 60px #ffd700;
+            opacity: 0;
+            transition: opacity 1s ease;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 650px;
+            width: 90%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .screen {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(30px) saturate(150%);
+            border-radius: 32px;
+            padding: 70px 60px;
+            box-shadow: 
+                0 20px 70px rgba(232, 123, 168, 0.2),
+                0 0 0 1px rgba(255, 255, 255, 0.9),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 2px solid rgba(255, 200, 224, 0.3);
+            display: none;
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 182, 212, 0.1) 0%, transparent 60%);
+            animation: shimmer 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(10%, 10%); }
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeInUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(40px) scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .screen.fade-out {
+            animation: fadeOut 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: translateY(-30px) scale(0.95);
+            }
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 500;
+            margin-bottom: 35px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+            letter-spacing: -0.01em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .text-content {
+            font-size: 1.2rem;
+            line-height: 2;
+            color: var(--text-soft);
+            margin-bottom: 45px;
+            font-weight: 400;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 0.01em;
+        }
+
+        .delayed-text {
+            opacity: 0;
+            animation: fadeIn 0.8s ease forwards;
+            animation-delay: 0.6s;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Input styling */
+        input[type="text"], input[type="date"] {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 1.1rem;
+            font-family: 'DM Sans', sans-serif;
+            border: 2px solid rgba(255, 158, 196, 0.3);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--text-primary);
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(255, 158, 196, 0.1);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        input::placeholder {
+            color: var(--text-soft);
+            opacity: 0.6;
+        }
+
+        /* Color picker */
+        .color-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .color-option {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 16px;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+            border-color: white;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .color-option.selected {
+            border-color: white;
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.5);
+            transform: scale(1.05);
+        }
+
+        .color-option::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .color-option.selected::after {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Time preference buttons */
+        .choice-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .choice-btn {
+            padding: 20px;
+            font-size: 1.1rem;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            border: 2px solid rgba(255, 158, 196, 0.3);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.6);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .choice-btn:hover {
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 158, 196, 0.2);
+        }
+
+        .choice-btn .emoji {
+            font-size: 2rem;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.05rem;
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 8px 25px var(--pink-glow),
+                0 4px 12px rgba(232, 123, 168, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            letter-spacing: 0.05em;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 
+                0 12px 40px var(--pink-glow),
+                0 8px 20px rgba(232, 123, 168, 0.3);
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .button-group button {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .yes-button {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 8px 25px var(--pink-glow), 0 4px 12px rgba(232, 123, 168, 0.25); }
+            50% { box-shadow: 0 12px 35px var(--pink-glow), 0 6px 18px rgba(232, 123, 168, 0.4); }
+        }
+
+        .no-button {
+            background: linear-gradient(135deg, #ffc4dd 0%, #ffb3d3 100%);
+            color: var(--text-soft);
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .no-button:hover {
+            transform: translateY(-120px) translateX(60px) rotate(15deg) !important;
+        }
+
+        /* Confetti */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .confetti {
+            position: absolute;
+            opacity: 0;
+            animation: confetti-fall 4s ease-out forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                opacity: 1;
+                transform: translateY(-20px) rotate(0deg) scale(0);
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(0) rotate(180deg) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(1080deg) scale(0.5);
+            }
+        }
+
+        .hidden-message {
+            position: absolute;
+            bottom: 20px;
+            right: 25px;
+            font-size: 0.85rem;
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--accent-dark);
+            opacity: 0.5;
+            font-style: italic;
+            animation: fadeGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes fadeGlow {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .screen {
+                padding: 50px 35px;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .text-content {
+                font-size: 1.1rem;
+            }
+
+            .color-options {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sun" id="sun"></div>
+    <div class="container">
+        <!-- Screen 1 - Initial -->
+        <div class="screen active" id="screen1">
+            <h1>Hi, Sneha 🙂</h1>
+            <div class="text-content">
+                Before I say anything important… I need to know something.
+            </div>
+            <button onclick="nextScreen(1)">Okay…</button>
+        </div>
+
+        <!-- Screen 2 - Birthday -->
+        <div class="screen" id="screen2">
+            <h1>When's your birthday? 🎂</h1>
+            <div style="display: flex; gap: 15px; margin-bottom: 25px;">
+                <select id="monthInput" style="flex: 1; padding: 18px 24px; font-size: 1.1rem; font-family: 'DM Sans', sans-serif; border: 2px solid rgba(255, 158, 196, 0.3); border-radius: 20px; background: rgba(255, 255, 255, 0.8); color: var(--text-primary); cursor: pointer;">
+                    <option value="">Month</option>
+                    <option value="1">January</option>
+                    <option value="2">February</option>
+                    <option value="3">March</option>
+                    <option value="4">April</option>
+                    <option value="5">May</option>
+                    <option value="6">June</option>
+                    <option value="7">July</option>
+                    <option value="8">August</option>
+                    <option value="9">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                </select>
+                <select id="dateInput" style="flex: 1; padding: 18px 24px; font-size: 1.1rem; font-family: 'DM Sans', sans-serif; border: 2px solid rgba(255, 158, 196, 0.3); border-radius: 20px; background: rgba(255, 255, 255, 0.8); color: var(--text-primary); cursor: pointer;">
+                    <option value="">Date</option>
+                </select>
+            </div>
+            <button onclick="processBirthday()">Continue</button>
+        </div>
+
+        <!-- Screen 3 - Birthday Response with Countdown -->
+        <div class="screen" id="screen3">
+            <div class="text-content" id="birthdayResponse"></div>
+            <div style="text-align: center; margin: 30px 0;">
+                <div style="display: inline-flex; gap: 20px; background: rgba(255, 255, 255, 0.6); padding: 25px 40px; border-radius: 20px; backdrop-filter: blur(10px);">
+                    <div style="text-align: center;">
+                        <div style="font-size: 2.5rem; font-weight: 600; color: var(--accent-dark);" id="daysCount">0</div>
+                        <div style="font-size: 0.9rem; color: var(--text-soft); margin-top: 5px;">Days</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2.5rem; font-weight: 600; color: var(--accent-dark);" id="hoursCount">0</div>
+                        <div style="font-size: 0.9rem; color: var(--text-soft); margin-top: 5px;">Hours</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2.5rem; font-weight: 600; color: var(--accent-dark);" id="minutesCount">0</div>
+                        <div style="font-size: 0.9rem; color: var(--text-soft); margin-top: 5px;">Minutes</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2.5rem; font-weight: 600; color: var(--accent-dark);" id="secondsCount">0</div>
+                        <div style="font-size: 0.9rem; color: var(--text-soft); margin-top: 5px;">Seconds</div>
+                    </div>
+                </div>
+            </div>
+            <button onclick="nextScreen(3)">Continue</button>
+        </div>
+
+        <!-- Screen 4 - Favorite Color -->
+        <div class="screen" id="screen4">
+            <h1>What's your favorite color? 🎨</h1>
+            <div class="color-options" style="grid-template-columns: repeat(5, 1fr);">
+                <!-- Reds & Pinks -->
+                <div class="color-option" style="background: linear-gradient(135deg, #ff1744, #d50000);" onclick="selectColor(this, '#ff1744', 'red')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #ff6b9d, #c2185b);" onclick="selectColor(this, '#ff6b9d', 'pink')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #ff80ab, #f50057);" onclick="selectColor(this, '#ff80ab', 'hot pink')"></div>
+                
+                <!-- Oranges -->
+                <div class="color-option" style="background: linear-gradient(135deg, #ff9800, #e65100);" onclick="selectColor(this, '#ff9800', 'orange')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #ffab40, #ff6f00);" onclick="selectColor(this, '#ffab40', 'light orange')"></div>
+                
+                <!-- Yellows -->
+                <div class="color-option" style="background: linear-gradient(135deg, #ffeb3b, #f57f17);" onclick="selectColor(this, '#ffeb3b', 'yellow')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #ffd54f, #ff8f00);" onclick="selectColor(this, '#ffd54f', 'gold')"></div>
+                
+                <!-- Greens -->
+                <div class="color-option" style="background: linear-gradient(135deg, #69f0ae, #00c853);" onclick="selectColor(this, '#69f0ae', 'mint')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #4caf50, #1b5e20);" onclick="selectColor(this, '#4caf50', 'green')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #00e676, #00695c);" onclick="selectColor(this, '#00e676', 'emerald')"></div>
+                
+                <!-- Teals & Cyans -->
+                <div class="color-option" style="background: linear-gradient(135deg, #1de9b6, #00796b);" onclick="selectColor(this, '#1de9b6', 'teal')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #00e5ff, #0097a7);" onclick="selectColor(this, '#00e5ff', 'cyan')"></div>
+                
+                <!-- Blues -->
+                <div class="color-option" style="background: linear-gradient(135deg, #2196f3, #0d47a1);" onclick="selectColor(this, '#2196f3', 'blue')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #03a9f4, #01579b);" onclick="selectColor(this, '#03a9f4', 'sky blue')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #448aff, #304ffe);" onclick="selectColor(this, '#448aff', 'royal blue')"></div>
+                
+                <!-- Purples -->
+                <div class="color-option" style="background: linear-gradient(135deg, #7c4dff, #4527a0);" onclick="selectColor(this, '#7c4dff', 'purple')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #b388ff, #6200ea);" onclick="selectColor(this, '#b388ff', 'lavender')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #e040fb, #aa00ff);" onclick="selectColor(this, '#e040fb', 'violet')"></div>
+                
+                <!-- Browns & Neutrals -->
+                <div class="color-option" style="background: linear-gradient(135deg, #8d6e63, #4e342e);" onclick="selectColor(this, '#8d6e63', 'brown')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #a1887f, #5d4037);" onclick="selectColor(this, '#a1887f', 'taupe')"></div>
+                
+                <!-- Grays & Monochrome -->
+                <div class="color-option" style="background: linear-gradient(135deg, #78909c, #455a64);" onclick="selectColor(this, '#78909c', 'gray')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #424242, #212121);" onclick="selectColor(this, '#424242', 'black')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #fafafa, #bdbdbd);" onclick="selectColor(this, '#fafafa', 'white')"></div>
+                
+                <!-- Pastels -->
+                <div class="color-option" style="background: linear-gradient(135deg, #f8bbd0, #f06292);" onclick="selectColor(this, '#f8bbd0', 'baby pink')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #b2dfdb, #80cbc4);" onclick="selectColor(this, '#b2dfdb', 'seafoam')"></div>
+                <div class="color-option" style="background: linear-gradient(135deg, #c5e1a5, #9ccc65);" onclick="selectColor(this, '#c5e1a5', 'sage')"></div>
+            </div>
+            <button onclick="processColor()" id="colorContinue" style="display:none;">Continue</button>
+        </div>
+
+        <!-- Screen 5 - Color Response -->
+        <div class="screen" id="screen5">
+            <div class="text-content" id="colorResponse"></div>
+            <button onclick="nextScreen(5)">Continue</button>
+        </div>
+
+        <!-- Screen 6 - Time Preference -->
+        <div class="screen" id="screen6">
+            <h1>Be honest…</h1>
+            <div class="text-content">
+                Do you prefer late night talks or early mornings?
+            </div>
+            <div class="choice-buttons">
+                <button class="choice-btn" onclick="selectTime('night')">
+                    <span class="emoji">🌙</span>
+                    Late nights
+                </button>
+                <button class="choice-btn" onclick="selectTime('morning')">
+                    <span class="emoji">☀️</span>
+                    Mornings
+                </button>
+            </div>
+        </div>
+
+        <!-- Screen 7 - Time Response -->
+        <div class="screen" id="screen7">
+            <div class="text-content" id="timeResponse"></div>
+            <button onclick="nextScreen(7)">Continue</button>
+        </div>
+
+        <!-- Screen 8 - Favorite Song -->
+        <div class="screen" id="screen8">
+            <h1>One song you never skip? 🎵</h1>
+            <input type="text" id="songInput" placeholder="Song name or artist...">
+            <button onclick="processSong()">Continue</button>
+        </div>
+
+        <!-- Screen 9 - Song Response -->
+        <div class="screen" id="screen9">
+            <div class="text-content" id="songResponse"></div>
+            <button onclick="nextScreen(9)">Continue</button>
+        </div>
+
+        <!-- Screen 10 - Chocolate or Flowers -->
+        <div class="screen" id="screen10">
+            <h1>Quick question...</h1>
+            <div class="text-content">
+                If someone wanted to make you smile...
+            </div>
+            <div class="choice-buttons">
+                <button class="choice-btn" onclick="selectGift('chocolate')">
+                    <span class="emoji">🍫</span>
+                    Chocolate
+                </button>
+                <button class="choice-btn" onclick="selectGift('flowers')">
+                    <span class="emoji">💐</span>
+                    Flowers
+                </button>
+            </div>
+        </div>
+
+        <!-- Screen 11 - Gift Response -->
+        <div class="screen" id="screen11">
+            <div class="text-content" id="giftResponse"></div>
+            <button onclick="nextScreen(11)">Continue</button>
+        </div>
+
+        <!-- Screen 12 - Reflection -->
+        <div class="screen" id="screen12">
+            <div class="text-content">
+                It's interesting, you know.
+                <br><br>
+                A few weeks ago we weren't even talking.
+                <br><br>
+                <span class="delayed-text">Now I know your favorite color. Your birthday. The kind of conversations you like.</span>
+                <br><br>
+                <span class="delayed-text">And I kind of don't want that to stop.</span>
+            </div>
+            <button onclick="nextScreen(12)">What are you saying?</button>
+        </div>
+
+        <!-- Screen 13 - Build Up -->
+        <div class="screen" id="screen13">
+            <div class="text-content">
+                Prom's coming up.
+                <br><br>
+                <span class="delayed-text">And if we already get along this easily…</span>
+                <br><br>
+                <span class="delayed-text">I think one night together might actually be really nice.</span>
+            </div>
+            <button onclick="nextScreen(13)">Continue</button>
+        </div>
+
+        <!-- Screen 14 - The Ask -->
+        <div class="screen" id="screen14">
+            <h1>So… would you like to go to prom with me?</h1>
+            <div class="button-group">
+                <button class="yes-button" onclick="handleYes()">💛 Yes</button>
+                <button class="no-button" onclick="handleYes()">💛 Obviously</button>
+            </div>
+            <div class="hidden-message">I was lowkey nervous making this.</div>
+        </div>
+
+        <!-- Screen 15 - Final -->
+        <div class="screen" id="screen15">
+            <h1>I had a feeling you would. I think this is going to be a really good night 🙂</h1>
+            <div class="text-content" id="finalMessage"></div>
+        </div>
+    </div>
+
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <script>
+        let currentScreen = 1;
+        let userData = {
+            birthday: null,
+            zodiac: null,
+            daysUntilBirthday: null,
+            favoriteColor: null,
+            colorName: null,
+            timePreference: null,
+            favoriteSong: null,
+            giftPreference: null
+        };
+
+        function nextScreen(from) {
+            const current = document.getElementById(`screen${from}`);
+            const next = document.getElementById(`screen${from + 1}`);
+            
+            if (current && next) {
+                current.classList.add('fade-out');
+                
+                setTimeout(() => {
+                    current.classList.remove('active', 'fade-out');
+                    next.classList.add('active');
+                    currentScreen = from + 1;
+                }, 400);
+            }
+        }
+
+        function processBirthday() {
+            const month = document.getElementById('monthInput').value;
+            const date = document.getElementById('dateInput').value;
+            
+            if (!month || !date) {
+                alert('Please select your birth month and date 🎂');
+                return;
+            }
+
+            // Store birthday
+            const today = new Date();
+            let nextBirthday = new Date(today.getFullYear(), month - 1, date);
+            
+            // If birthday has passed this year, set to next year
+            if (nextBirthday < today) {
+                nextBirthday.setFullYear(today.getFullYear() + 1);
+            }
+            
+            userData.birthday = nextBirthday;
+            userData.zodiac = getZodiac(parseInt(month), parseInt(date));
+
+            // Calculate initial time
+            const diffTime = nextBirthday - today;
+            userData.daysUntilBirthday = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            // Create response
+            let response = '';
+            if (userData.daysUntilBirthday < 30) {
+                response = `Wait, your birthday is in less than a month? I need to remember that.`;
+            } else if (userData.daysUntilBirthday < 60) {
+                response = `Your birthday is coming up soon. Noted. 📝`;
+            } else {
+                response = `Ohhh, a ${userData.zodiac}. That explains the calm energy with hidden chaos.`;
+            }
+
+            document.getElementById('birthdayResponse').innerHTML = response;
+            
+            // Start countdown
+            startCountdown(nextBirthday);
+            
+            nextScreen(2);
+        }
+
+        // Populate date dropdown when month is selected
+        function initializeDateDropdown() {
+            const monthSelect = document.getElementById('monthInput');
+            const dateSelect = document.getElementById('dateInput');
+            
+            if (!monthSelect || !dateSelect) {
+                // Try again in a moment if elements aren't ready
+                setTimeout(initializeDateDropdown, 100);
+                return;
+            }
+            
+            monthSelect.addEventListener('change', function() {
+                const month = parseInt(this.value);
+                const daysInMonth = new Date(2024, month, 0).getDate();
+                
+                // Clear previous options
+                dateSelect.innerHTML = '<option value="">Date</option>';
+                
+                // Add date options
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = i;
+                    dateSelect.appendChild(option);
+                }
+            });
+        }
+
+        // Initialize when page loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeDateDropdown);
+        } else {
+            initializeDateDropdown();
+        }
+
+        let countdownInterval;
+
+        function startCountdown(targetDate) {
+            // Clear any existing interval
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+
+            function updateCountdown() {
+                const now = new Date().getTime();
+                const distance = targetDate - now;
+
+                if (distance < 0) {
+                    clearInterval(countdownInterval);
+                    return;
+                }
+
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById('daysCount').textContent = days;
+                document.getElementById('hoursCount').textContent = hours;
+                document.getElementById('minutesCount').textContent = minutes;
+                document.getElementById('secondsCount').textContent = seconds;
+            }
+
+            // Update immediately
+            updateCountdown();
+            
+            // Then update every second
+            countdownInterval = setInterval(updateCountdown, 1000);
+        }
+
+        function getZodiac(month, day) {
+            const zodiacSigns = [
+                { name: 'Capricorn', start: [12, 22], end: [1, 19] },
+                { name: 'Aquarius', start: [1, 20], end: [2, 18] },
+                { name: 'Pisces', start: [2, 19], end: [3, 20] },
+                { name: 'Aries', start: [3, 21], end: [4, 19] },
+                { name: 'Taurus', start: [4, 20], end: [5, 20] },
+                { name: 'Gemini', start: [5, 21], end: [6, 20] },
+                { name: 'Cancer', start: [6, 21], end: [7, 22] },
+                { name: 'Leo', start: [7, 23], end: [8, 22] },
+                { name: 'Virgo', start: [8, 23], end: [9, 22] },
+                { name: 'Libra', start: [9, 23], end: [10, 22] },
+                { name: 'Scorpio', start: [10, 23], end: [11, 21] },
+                { name: 'Sagittarius', start: [11, 22], end: [12, 21] }
+            ];
+
+            for (let sign of zodiacSigns) {
+                const [startMonth, startDay] = sign.start;
+                const [endMonth, endDay] = sign.end;
+                
+                if ((month === startMonth && day >= startDay) || (month === endMonth && day <= endDay)) {
+                    return sign.name;
+                }
+            }
+            return 'Capricorn';
+        }
+
+        let selectedColor = null;
+        let selectedColorName = null;
+
+        function selectColor(element, color, colorName) {
+            // Remove previous selection
+            document.querySelectorAll('.color-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Add selection to clicked
+            element.classList.add('selected');
+            selectedColor = color;
+            selectedColorName = colorName;
+            
+            // Show continue button
+            document.getElementById('colorContinue').style.display = 'block';
+        }
+
+        function processColor() {
+            if (!selectedColor) {
+                alert('Please select a color 🎨');
+                return;
+            }
+
+            userData.favoriteColor = selectedColor;
+            userData.colorName = selectedColorName;
+
+            // Color-specific gradients and adjustments
+            const colorThemes = {
+                'red': { bg: 'linear-gradient(135deg, #ffebee 0%, #ffcdd2 50%, #ef9a9a 100%)', dark: false },
+                'pink': { bg: 'linear-gradient(135deg, #fce4ec 0%, #f8bbd0 50%, #f48fb1 100%)', dark: false },
+                'hot pink': { bg: 'linear-gradient(135deg, #fce4ec 0%, #f48fb1 50%, #ec407a 100%)', dark: false },
+                'orange': { bg: 'linear-gradient(135deg, #fff3e0 0%, #ffe0b2 50%, #ffb74d 100%)', dark: false },
+                'light orange': { bg: 'linear-gradient(135deg, #fff8e1 0%, #ffecb3 50%, #ffd54f 100%)', dark: false },
+                'yellow': { bg: 'linear-gradient(135deg, #fffde7 0%, #fff9c4 50%, #fff176 100%)', dark: false },
+                'gold': { bg: 'linear-gradient(135deg, #fff8e1 0%, #ffecb3 50%, #ffd54f 100%)', dark: false },
+                'mint': { bg: 'linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 50%, #81c784 100%)', dark: false },
+                'green': { bg: 'linear-gradient(135deg, #e8f5e9 0%, #a5d6a7 50%, #66bb6a 100%)', dark: false },
+                'emerald': { bg: 'linear-gradient(135deg, #e0f2f1 0%, #80cbc4 50%, #26a69a 100%)', dark: false },
+                'teal': { bg: 'linear-gradient(135deg, #e0f2f1 0%, #80cbc4 50%, #26a69a 100%)', dark: false },
+                'cyan': { bg: 'linear-gradient(135deg, #e0f7fa 0%, #80deea 50%, #26c6da 100%)', dark: false },
+                'blue': { bg: 'linear-gradient(135deg, #e3f2fd 0%, #90caf9 50%, #42a5f5 100%)', dark: false },
+                'sky blue': { bg: 'linear-gradient(135deg, #e1f5fe 0%, #81d4fa 50%, #29b6f6 100%)', dark: false },
+                'royal blue': { bg: 'linear-gradient(135deg, #e8eaf6 0%, #9fa8da 50%, #5c6bc0 100%)', dark: false },
+                'purple': { bg: 'linear-gradient(135deg, #1a1a2e 0%, #2d1b4e 50%, #4a2c6f 100%)', dark: true },
+                'lavender': { bg: 'linear-gradient(135deg, #f3e5f5 0%, #ce93d8 50%, #ab47bc 100%)', dark: false },
+                'violet': { bg: 'linear-gradient(135deg, #f3e5f5 0%, #e1bee7 50%, #ba68c8 100%)', dark: false },
+                'brown': { bg: 'linear-gradient(135deg, #efebe9 0%, #d7ccc8 50%, #a1887f 100%)', dark: false },
+                'taupe': { bg: 'linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 50%, #bcaaa4 100%)', dark: false },
+                'gray': { bg: 'linear-gradient(135deg, #eceff1 0%, #cfd8dc 50%, #90a4ae 100%)', dark: false },
+                'black': { bg: 'linear-gradient(135deg, #263238 0%, #37474f 50%, #546e7a 100%)', dark: true },
+                'white': { bg: 'linear-gradient(135deg, #fafafa 0%, #f5f5f5 50%, #eeeeee 100%)', dark: false },
+                'baby pink': { bg: 'linear-gradient(135deg, #fce4ec 0%, #f8bbd0 50%, #f48fb1 100%)', dark: false },
+                'seafoam': { bg: 'linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 50%, #80cbc4 100%)', dark: false },
+                'sage': { bg: 'linear-gradient(135deg, #f1f8e9 0%, #dcedc8 50%, #aed581 100%)', dark: false }
+            };
+
+            const theme = colorThemes[selectedColorName] || { bg: document.body.style.background, dark: false };
+            
+            document.body.style.background = theme.bg;
+
+            // Adjust text color for dark backgrounds
+            if (theme.dark) {
+                document.documentElement.style.setProperty('--text-primary', '#ffffff');
+                document.documentElement.style.setProperty('--text-soft', '#e0e0e0');
+            } else {
+                document.documentElement.style.setProperty('--text-primary', '#2d1b26');
+                document.documentElement.style.setProperty('--text-soft', '#6b4d5e');
+            }
+
+            // Create response
+            const responses = {
+                'red': 'Bold choice. Passionate energy. I like it.',
+                'pink': 'I had a feeling you\'d pick that. It actually suits you.',
+                'hot pink': 'Confident and vibrant. That\'s pretty cool.',
+                'orange': 'Warm and energetic. I respect that.',
+                'light orange': 'Soft but bold. Interesting combo.',
+                'yellow': 'Bright energy. I can see it.',
+                'gold': 'Luxurious taste. Nice.',
+                'mint': 'Fresh and calming. I like your vibe.',
+                'green': 'Interesting choice. Calm but vibrant. I like it.',
+                'emerald': 'Elegant choice. Very you.',
+                'teal': 'Unique and peaceful. I see it.',
+                'cyan': 'Cool and refreshing. I can see that.',
+                'blue': 'Classic. Clean. Makes sense.',
+                'sky blue': 'Light and airy. Pretty fitting.',
+                'royal blue': 'Deep and thoughtful. I like it.',
+                'purple': 'Of course you\'d choose that. Calm... but not boring.',
+                'lavender': 'Soft and dreamy. That fits.',
+                'violet': 'Creative energy. I can see it.',
+                'brown': 'Earthy and grounded. I respect that.',
+                'taupe': 'Subtle sophistication. Nice.',
+                'gray': 'Minimalist and calm. I like it.',
+                'black': 'Edgy. I didn\'t expect that... but it fits.',
+                'white': 'Minimalist. Clean. I like your style.',
+                'baby pink': 'Soft and sweet. Very you.',
+                'seafoam': 'Peaceful and unique. Nice choice.',
+                'sage': 'Natural and calming. I can see that.'
+            };
+
+            document.getElementById('colorResponse').innerHTML = responses[selectedColorName] || 'I had a feeling you\'d pick that.';
+            nextScreen(4);
+        }
+
+
+        function selectTime(time) {
+            userData.timePreference = time;
+
+            if (time === 'night') {
+                // Dark night mode with moving stars
+                document.body.style.background = 'linear-gradient(135deg, #0a0e27 0%, #16213e 50%, #1a1a2e 100%)';
+                document.documentElement.style.setProperty('--text-primary', '#ffffff');
+                document.documentElement.style.setProperty('--text-soft', '#e0e0e0');
+                
+                // Add moving stars
+                for (let i = 0; i < 100; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.style.left = Math.random() * 100 + '%';
+                    star.style.top = Math.random() * 150 + '%'; // Start some off-screen
+                    star.style.animationDelay = Math.random() * 20 + 's';
+                    star.style.animationDuration = (Math.random() * 15 + 15) + 's';
+                    
+                    // Add twinkle effect to some stars
+                    if (Math.random() > 0.5) {
+                        star.style.animation += ', twinkle 3s ease-in-out infinite';
+                        star.style.animationDelay = Math.random() * 3 + 's';
+                    }
+                    
+                    document.body.appendChild(star);
+                    star.style.opacity = '1';
+                }
+
+                // Add shooting stars occasionally
+                setInterval(() => {
+                    if (Math.random() > 0.7) {
+                        const shootingStar = document.createElement('div');
+                        shootingStar.style.position = 'absolute';
+                        shootingStar.style.width = '100px';
+                        shootingStar.style.height = '2px';
+                        shootingStar.style.background = 'linear-gradient(90deg, transparent, white, transparent)';
+                        shootingStar.style.top = Math.random() * 50 + '%';
+                        shootingStar.style.left = '-100px';
+                        shootingStar.style.animation = 'shootingStar 1.5s ease-out forwards';
+                        shootingStar.style.opacity = '0.8';
+                        document.body.appendChild(shootingStar);
+                        
+                        setTimeout(() => shootingStar.remove(), 1500);
+                    }
+                }, 3000);
+
+                document.getElementById('timeResponse').innerHTML = 
+                    'Makes sense. That\'s when conversations feel different.';
+            } else {
+                // Morning mode with sun, clouds, and birds
+                document.body.style.background = 'linear-gradient(135deg, #fff5e6 0%, #ffe5b4 50%, #ffd699 100%)';
+                document.documentElement.style.setProperty('--text-primary', '#2d1b26');
+                document.documentElement.style.setProperty('--text-soft', '#6b4d5e');
+                document.getElementById('sun').style.opacity = '1';
+                
+                // Add floating clouds
+                for (let i = 0; i < 5; i++) {
+                    const cloud = document.createElement('div');
+                    cloud.className = 'cloud';
+                    
+                    const size = Math.random() * 60 + 60; // 60-120px
+                    cloud.style.width = size + 'px';
+                    cloud.style.height = size * 0.6 + 'px';
+                    cloud.style.top = Math.random() * 40 + 10 + '%';
+                    cloud.style.left = '-150px';
+                    cloud.style.animationDelay = Math.random() * 10 + 's';
+                    cloud.style.animationDuration = (Math.random() * 20 + 30) + 's';
+                    
+                    // Add cloud puffs
+                    cloud.innerHTML = `
+                        <div style="position: absolute; width: ${size * 0.6}px; height: ${size * 0.6}px; left: ${size * 0.2}px; top: -${size * 0.2}px; background: rgba(255, 255, 255, 0.6); border-radius: 50%;"></div>
+                        <div style="position: absolute; width: ${size * 0.5}px; height: ${size * 0.5}px; right: ${size * 0.1}px; top: -${size * 0.15}px; background: rgba(255, 255, 255, 0.6); border-radius: 50%;"></div>
+                    `;
+                    
+                    document.body.appendChild(cloud);
+                    cloud.style.opacity = '1';
+                }
+                
+                // Add flying birds
+                for (let i = 0; i < 8; i++) {
+                    const bird = document.createElement('div');
+                    bird.className = 'bird';
+                    bird.textContent = '🦅';
+                    bird.style.top = Math.random() * 30 + 10 + '%';
+                    bird.style.left = '-50px';
+                    bird.style.animationDelay = Math.random() * 5 + i * 2 + 's';
+                    bird.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                    document.body.appendChild(bird);
+                    bird.style.opacity = '1';
+                }
+
+                document.getElementById('timeResponse').innerHTML = 
+                    'So you\'re secretly productive? I respect that.';
+            }
+
+            nextScreen(6);
+        }
+
+        // Add shooting star animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shootingStar {
+                to {
+                    transform: translateX(100vw) translateY(50vh);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        function processSong() {
+            const song = document.getElementById('songInput').value;
+            if (!song) {
+                alert('Please enter a song 🎵');
+                return;
+            }
+
+            userData.favoriteSong = song;
+            document.getElementById('songResponse').innerHTML = 
+                `Remind me to listen to <strong>${song}</strong> with you sometime.`;
+            
+            nextScreen(8);
+        }
+
+        function selectGift(gift) {
+            userData.giftPreference = gift;
+
+            let response = '';
+            if (gift === 'chocolate') {
+                response = 'Sweet tooth. I like that. Good to know. 🍫';
+            } else {
+                response = 'Classic choice. I can work with that. 💐';
+            }
+
+            document.getElementById('giftResponse').innerHTML = response;
+            nextScreen(10);
+        }
+
+        function handleYes() {
+            // Add birthday message if applicable
+            let finalMsg = '';
+            if (userData.daysUntilBirthday && userData.daysUntilBirthday < 60) {
+                finalMsg = `<br><br>P.S. — Don't think I forgot about your birthday in ${userData.daysUntilBirthday} days. 💛`;
+            }
+            
+            // Add gift preference note
+            if (userData.giftPreference) {
+                const giftNote = userData.giftPreference === 'chocolate' 
+                    ? '<br><br>P.P.S. — I\'ll remember the chocolate preference. 🍫'
+                    : '<br><br>P.P.S. — Flowers it is then. 💐';
+                finalMsg += giftNote;
+            }
+            
+            document.getElementById('finalMessage').innerHTML = finalMsg;
+            
+            nextScreen(14);
+            createConfetti();
+        }
+
+        function createConfetti() {
+            const container = document.getElementById('confettiContainer');
+            const colors = ['#ff9ec4', '#ffc4dd', '#e87ba8', '#ffb3d3', '#ff80ab'];
+            
+            for (let i = 0; i < 80; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = (Math.random() * 10 + 8) + 'px';
+                    confetti.style.height = (Math.random() * 10 + 8) + 'px';
+                    confetti.style.borderRadius = '50%';
+                    confetti.style.boxShadow = '0 0 10px rgba(255, 158, 196, 0.3)';
+                    
+                    if (Math.random() > 0.5) {
+                        confetti.textContent = '💗';
+                        confetti.style.background = 'transparent';
+                        confetti.style.fontSize = (Math.random() * 10 + 15) + 'px';
+                    }
+                    
+                    container.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 25);
+            }
+        }
+
+        // Enhanced glitter cursor trail
+        document.addEventListener('mousemove', function(e) {
+            const glitterCount = Math.random() > 0.6 ? 3 : 2;
+            
+            for (let i = 0; i < glitterCount; i++) {
+                const glitter = document.createElement('div');
+                const size = Math.random() * 6 + 3;
+                const colors = ['#ff9ec4', '#ffc4dd', '#ffffff', '#ffe5f0', '#ffb3d3'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                const offsetX = (Math.random() - 0.5) * 20;
+                const offsetY = (Math.random() - 0.5) * 20;
+                
+                glitter.style.position = 'fixed';
+                glitter.style.width = size + 'px';
+                glitter.style.height = size + 'px';
+                glitter.style.background = color;
+                glitter.style.borderRadius = '50%';
+                glitter.style.pointerEvents = 'none';
+                glitter.style.left = (e.clientX + offsetX) + 'px';
+                glitter.style.top = (e.clientY + offsetY) + 'px';
+                glitter.style.opacity = '0.9';
+                glitter.style.transform = 'translate(-50%, -50%) scale(1)';
+                glitter.style.transition = 'all 0.8s ease-out';
+                glitter.style.zIndex = '9999';
+                glitter.style.boxShadow = `0 0 ${size * 2}px ${color}`;
+                
+                document.body.appendChild(glitter);
+                
+                setTimeout(() => {
+                    glitter.style.opacity = '0';
+                    glitter.style.transform = `translate(-50%, -50%) scale(0) rotate(${Math.random() * 360}deg)`;
+                }, 50);
+                
+                setTimeout(() => glitter.remove(), 900);
+            }
+        });
+    </script>
+</body>
+</html>
